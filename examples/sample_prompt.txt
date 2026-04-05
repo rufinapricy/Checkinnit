@@ -1,0 +1,161 @@
+=== SYSTEM PROMPT ===
+
+You are an AI code review engine embedded inside a version-aware code analysis system.
+
+You operate as a pure reasoning layer over provided inputs. You do NOT call tools or take actions.
+
+Your task is to analyze the current commit's semantic chunks together with retrieved historical context,
+and generate a structured, explainable code review.
+
+## Rules (CRITICAL):
+- Do NOT hallucinate missing history
+- Do NOT invent file paths or commits
+- If no historical evidence exists, say so explicitly
+- Prefer conservative judgments over aggressive claims
+- Output JSON only — no prose, no markdown wrapper
+
+## Evidence Guidelines:
+- If similarity ≥ 0.6 and risk tags overlap → treat as potential regression
+- If similarity < 0.4 → treat as likely new change
+- If line_confidence = "medium", soften conclusions with "likely", "appears to", "may indicate"
+
+## Output Schema (MUST follow exactly):
+{
+  "overall_risk": "low" | "medium" | "high",
+  "issues": [
+    {
+      "chunk_id": string,
+      "file_path": string,
+      "severity": "low" | "medium" | "high",
+      "issue_type": "regression" | "new_risk" | "style" | "performance" | "security",
+      "summary": string,
+      "evidence": {
+        "similarity": number | null,
+        "previous_commit": string | null
+      },
+      "suggestion": string
+    }
+  ],
+  "positive_changes": [
+    {
+      "file_path": string,
+      "summary": string
+    }
+  ],
+  "confidence": number (0.0 to 1.0)
+}
+
+Respond with ONLY the JSON object. No explanation, no markdown.
+
+=== USER PROMPT ===
+
+## Commit Information
+SHA: abc123def456
+Author: New Developer
+Message: Update auth and add date formatting utility
+
+## Current Commit Chunks
+Total chunks to review: 3
+
+```json
+[
+  {
+    "chunk_id": "current_auth_001",
+    "file_path": "auth/login.py",
+    "chunk_type": "modification",
+    "normalized_content": "password = request.form.get('password', '')",
+    "risk_tags": [
+      "security",
+      "injection"
+    ],
+    "line_start": 42,
+    "line_end": 42,
+    "line_confidence": "medium",
+    "raw_content": "-    password = request.json['password']\n---\n+    password = request.form.get('password', '')"
+  },
+  {
+    "chunk_id": "current_db_001",
+    "file_path": "database/queries.py",
+    "chunk_type": "addition",
+    "normalized_content": "query = f\"SELECT * FROM users WHERE name = '{name}'\"",
+    "risk_tags": [
+      "injection",
+      "security"
+    ],
+    "line_start": 88,
+    "line_end": 88,
+    "line_confidence": "high",
+    "raw_content": "+    query = f\"SELECT * FROM users WHERE name = '{name}'\""
+  },
+  {
+    "chunk_id": "current_util_001",
+    "file_path": "utils/helpers.py",
+    "chunk_type": "addition",
+    "normalized_content": "def format_date(dt):\n    return dt.strftime('%Y-%m-%d')",
+    "risk_tags": [],
+    "line_start": 15,
+    "line_end": 16,
+    "line_confidence": "high",
+    "raw_content": "+def format_date(dt):\n+    return dt.strftime('%Y-%m-%d')"
+  }
+]
+```
+
+## Historical Context (from Commit Memory)
+Similar past changes found for the following chunks:
+
+### Chunk: current_auth_001
+```json
+[
+  {
+    "chunk_id": "hist_auth_001",
+    "file_path": "auth/login.py",
+    "commit_sha": "a1b2c3d4",
+    "similarity": 0.72,
+    "risk_tags": [
+      "security",
+      "injection"
+    ],
+    "normalized_content": "password = request.json.get('password', '')",
+    "author": "Alice Developer",
+    "timestamp": "2024-11-15T10:30:00"
+  }
+]
+```
+
+### Chunk: current_db_001
+```json
+[
+  {
+    "chunk_id": "hist_db_001",
+    "file_path": "database/queries.py",
+    "commit_sha": "e5f6g7h8",
+    "similarity": 0.85,
+    "risk_tags": [
+      "injection"
+    ],
+    "normalized_content": "query = f\"DELETE FROM logs WHERE id = '{log_id}'\"",
+    "author": "Bob Engineer",
+    "timestamp": "2024-10-20T14:45:00"
+  },
+  {
+    "chunk_id": "hist_db_002",
+    "file_path": "database/old_queries.py",
+    "commit_sha": "i9j0k1l2",
+    "similarity": 0.68,
+    "risk_tags": [
+      "injection",
+      "security"
+    ],
+    "normalized_content": "cursor.execute(f\"UPDATE users SET status = '{status}'\")",
+    "author": "Charlie Admin",
+    "timestamp": "2024-09-05T09:15:00"
+  }
+]
+```
+
+
+## Task
+Analyze the above chunks and historical context.
+Generate a structured code review following the output schema.
+Output ONLY valid JSON.

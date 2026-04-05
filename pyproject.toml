@@ -1,0 +1,80 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "checkinnit"
+version = "0.2.0"
+description = "Git-native AI code intelligence layer - semantic understanding, risk detection, and memory for your commits"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.8"
+authors = [
+    {name = "AI Code Reviewer Team"}
+]
+keywords = ["git", "code-review", "ai", "llm", "security", "static-analysis"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Version Control :: Git",
+]
+
+dependencies = [
+    "gitpython>=3.1.0",
+    "pyyaml>=6.0",
+    "requests>=2.28.0",
+]
+
+[project.optional-dependencies]
+# RAG memory layer (local vector database)
+memory = [
+    "faiss-cpu>=1.7.0",
+    "sentence-transformers>=2.2.0",
+]
+# Full installation with memory
+full = [
+    "faiss-cpu>=1.7.0",
+    "sentence-transformers>=2.2.0",
+]
+# Development dependencies
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+]
+
+[project.scripts]
+checkinnit = "checkinnit.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ManeeshProg/checkinnit"
+Documentation = "https://github.com/ManeeshProg/checkinnit#readme"
+Repository = "https://github.com/ManeeshProg/checkinnit"
+Issues = "https://github.com/ManeeshProg/checkinnit/issues"
+
+[tool.setuptools.packages.find]
+include = ["checkinnit*", "diff_analyzer*", "policy*", "reviewer*", "memory*", "github*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.yaml", "*.json"]
+
+[tool.black]
+line-length = 100
+target-version = ["py310", "py311", "py312"]
+
+[tool.ruff]
+line-length = 100
+select = ["E", "F", "I", "N", "W"]
+ignore = ["E501"]

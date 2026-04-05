@@ -1,0 +1,49 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Sample repo (it's a test repo, not part of the project)
+sample_repo/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# checkinnit local state (don't commit this)
+.checkinnit/
+
+# Environment variables
+.env
+.env.local
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# FAISS indexes (large binary files)
+*.faiss
+index/
+memory/
+
+# Logs
+*.log
+.claude/settings.local.json

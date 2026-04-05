@@ -1,0 +1,16 @@
+# Core dependencies
+GitPython>=3.1.40
+pyyaml>=6.0
+requests>=2.31.0
+
+# Phase 3: LLM Provider (AWS Bedrock - default)
+boto3>=1.28.0
+
+# Phase 2: RAG Memory Layer (local vector database)
+faiss-cpu>=1.7.4
+sentence-transformers>=2.2.0
+
+# Optional: Alternative LLM providers (uncomment as needed)
+# ollama>=0.1.0        # Local LLM inference
+# openai>=1.0.0        # OpenAI API
+# google-genai>=0.3.0  # Google Gemini
